@@ -24,9 +24,13 @@ pressed-flora-astrolabe/
 ├── js/
 │   ├── main.js              # Entry point & browser lifecycle hooks
 │   ├── config.js            # Virtual resolution, palette, and game constants
+│   ├── audio/
+│   │   └── SoundEngine.js   # Procedural Web Audio API sound effects & mute toggle
 │   ├── core/
 │   │   ├── Game.js          # Root game coordinator & subsystem orchestration
 │   │   └── StateManager.js  # Game state machine (MENU, PLAYING, PAUSED, VICTORY, GAME_OVER)
+│   ├── effects/
+│   │   └── ParticleSystem.js # Capped burst particles & screen flash feedback
 │   ├── engine/
 │   │   ├── CanvasScaler.js  # High-DPI 1280x720 virtual coordinate scaler
 │   │   ├── GameLoop.js      # Capped delta-time RAF loop & FPS telemetry
@@ -70,7 +74,7 @@ pressed-flora-astrolabe/
 - [x] **Phase 14** — Add advanced spore AI
 - [x] **Phase 15** — Integrate gameplay systems
 - [x] **Phase 16** — Implement HUD
-- [ ] **Phase 17** — Add audio and effects
+- [x] **Phase 17** — Add audio and effects
 - [ ] **Phase 18** — Implement win and lose systems
 - [ ] **Phase 19** — Test and optimize
 - [ ] **Phase 20** — Release version 1.0.0

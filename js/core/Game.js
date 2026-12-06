@@ -14,6 +14,8 @@ import { LEVELS } from '../levels/LevelConfig.js';
 import { TutorialGuide } from '../levels/TutorialGuide.js';
 import { HudRenderer } from '../ui/HudRenderer.js';
 import { MenuOverlay } from '../ui/MenuOverlay.js';
+import { SoundEngine } from '../audio/SoundEngine.js';
+import { ParticleSystem } from '../effects/ParticleSystem.js';
 import { TAU } from '../utils/math.js';
 
 /**
@@ -42,6 +44,8 @@ export class Game {
     this.tutorial = new TutorialGuide();
     this.hud = new HudRenderer();
     this.menuOverlay = new MenuOverlay();
+    this.sound = new SoundEngine();
+    this.particles = new ParticleSystem(180);
     this.statusToast = { text: '', timer: 0, color: CONFIG.PALETTE.FLORA_GLOW };
 
     this.loop = new GameLoop(
@@ -72,6 +76,11 @@ export class Game {
       }
     } else if (this.canvas.style) {
       this.canvas.style.cursor = 'crosshair';
+    }
+
+    if (this.input.wasPressed('m')) {
+      const muted = this.sound.toggleMute();
+      this.showToast(muted ? 'Audio Muted' : 'Audio Enabled', CONFIG.PALETTE.BRASS_LIGHT, 1.4);
     }
 
     if (this.states.isMenu()) {
@@ -152,6 +161,7 @@ export class Game {
     this.spores.reset(cfg.spores);
     this.dawnTimer.reset(cfg.dawnSeconds);
     this.tutorial.reset(cfg.id === 1);
+    this.particles.clear();
     this.states.transitionTo(GAME_STATES.PLAYING, { level: cfg.id });
     if (cfg.id === 2) {
       this.showToast('Storm Surge: Tight bearings, moving spores & unstable beam!', '#e56be0', 3.4);
@@ -203,22 +213,35 @@ export class Game {
 
         if (this.input.wasPressed(' ')) {
           if (this.resources.useCharge()) {
+            this.sound.playCharge();
+            this.particles.emitBurst(this.astrolabe.cx, this.astrolabe.cy, '#e2c175', 18);
             this.showToast('Nectar Charge Restored Energy!', CONFIG.PALETTE.FLORA_GLOW, 1.8);
           }
         }
         const canRotate = this.resources.energy > 0.5;
         const astroResult = this.astrolabe.update(dt, this.input, canRotate);
         if (astroResult.rotatedRadians > 0) {
+          this.sound.playRingTick();
           this.resources.consumeRotation(astroResult.rotatedRadians);
           const activeVel = this.astrolabe.rings[astroResult.activeRingIndex].angularVelocity;
           const torqueFactor = this.activeConfig?.ringTorqueFactor ?? 0.12;
           this.crystalBeam.applyTorque(Math.sign(activeVel) * torqueFactor);
         }
         const triState = this.triangulation.update(dt, this.astrolabe);
-        if (triState.newlyLocked.length > 0 && !triState.allLocked) {
-          this.spores.calmNear(this.astrolabe.cx, this.astrolabe.cy, 250);
-          this.resources.energy = Math.min(this.resources.maxEnergy, this.resources.energy + 12);
-          this.showToast('Star Bearing Locked — Harmonic Pulse!', CONFIG.PALETTE.CRYSTAL_CYAN, 2.0);
+        if (triState.newlyLocked.length > 0) {
+          for (const idx of triState.newlyLocked) {
+            const star = this.triangulation.stars[idx];
+            const sx = this.astrolabe.cx + Math.cos(star.targetAngle) * star.skyRadius;
+            const sy = this.astrolabe.cy + Math.sin(star.targetAngle) * star.skyRadius;
+            this.particles.emitBurst(sx, sy, star.color, 22, [50, 150], 0.8);
+            this.sound.playStarLock(idx);
+          }
+          if (!triState.allLocked) {
+            this.spores.calmNear(this.astrolabe.cx, this.astrolabe.cy, 250);
+            this.resources.energy = Math.min(this.resources.maxEnergy, this.resources.energy + 12);
+            this.particles.triggerFlash('#7cf3ff', 0.16);
+            this.showToast('Star Bearing Locked — Harmonic Pulse!', CONFIG.PALETTE.CRYSTAL_CYAN, 2.0);
+          }
         }
 
         const crystalPos = this.crystalBeam.getCrystalWorldPosition();
@@ -229,8 +252,12 @@ export class Game {
           this.input,
           this.resources
         );
+        if (sporeState.purgedCount > 0) {
+          this.sound.playPurge();
+        }
         if (sporeState.beamImpactTorque !== 0) {
           this.crystalBeam.applyTorque(sporeState.beamImpactTorque);
+          this.particles.triggerFlash('#ff5277', 0.14);
         }
         // High contamination adds subtle beam wobble
         if (contamRatio > 0.45) {
@@ -238,6 +265,7 @@ export class Game {
         }
         const beamState = this.crystalBeam.update(dt, this.input);
         const dawnState = this.dawnTimer.update(dt);
+        this.particles.update(dt);
 
         this.tutorial.update(dt, {
           rotatedRadians: astroResult.rotatedRadians,
@@ -248,18 +276,23 @@ export class Game {
         });
 
         if (sporeState.overwhelmed) {
+          this.sound.playGameOver();
           this.states.transitionTo(GAME_STATES.GAME_OVER, {
-            outcome: { reason: 'Spore contamination overwhelmed the conservatory.' },
+            outcome: this._buildOutcome('Spore contamination overwhelmed the conservatory.'),
           });
         } else if (beamState.shattered) {
+          this.sound.playGameOver();
           this.states.transitionTo(GAME_STATES.GAME_OVER, {
-            outcome: { reason: 'The astral crystal slid from the beam and shattered.' },
+            outcome: this._buildOutcome('The astral crystal slid from the beam and shattered.'),
           });
         } else if (dawnState.expired) {
+          this.sound.playGameOver();
           this.states.transitionTo(GAME_STATES.GAME_OVER, {
             outcome: this._buildOutcome('Dawn broke before the star triangulation was complete.'),
           });
         } else if (triState.allLocked) {
+          this.sound.playVictory();
+          this.particles.triggerFlash('#4be3ac', 0.25);
           this.states.transitionTo(GAME_STATES.VICTORY, {
             outcome: this._buildOutcome(
               this.states.activeLevel === 1
@@ -285,6 +318,11 @@ export class Game {
       this.dawnTimer.renderHorizonGlow(ctx);
     }
 
+    if (this.input.wasPressed('m')) {
+      const muted = this.sound.toggleMute();
+      this.showToast(muted ? 'Audio Muted' : 'Audio Enabled', CONFIG.PALETTE.BRASS_LIGHT, 1.4);
+    }
+
     if (this.states.isMenu()) {
       this._renderFoundationEmblem(ctx, w / 2, h / 2 - 45, 0.42);
     } else {
@@ -292,6 +330,7 @@ export class Game {
       this.astrolabe.render(ctx);
       this.crystalBeam.render(ctx);
       this.spores.render(ctx);
+      this.particles.render(ctx, w, h);
       this.hud.render(ctx, this);
       this.tutorial.render(ctx);
       this._renderStatusToast(ctx, w);
