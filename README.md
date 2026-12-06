@@ -33,6 +33,8 @@ pressed-flora-astrolabe/
 │   │   └── InputManager.js  # Unified keyboard & virtual-space pointer input
 │   ├── entities/
 │   │   └── Astrolabe.js     # 3 concentric pressed-flora brass rings & rotation
+│   ├── systems/
+│   │   └── TriangulationSystem.js  # 3-star bearing alignment & constellation lock
 │   ├── ui/
 │   │   └── MenuOverlay.js   # Main Menu, Field Guide, Pause & Terminal overlays
 │   ├── utils/
@@ -49,7 +51,7 @@ pressed-flora-astrolabe/
 - [x] **Phase 03** — Implement game states
 - [x] **Phase 04** — Add player controls
 - [x] **Phase 05** — Implement astrolabe mechanics
-- [ ] **Phase 06** — Add star triangulation
+- [x] **Phase 06** — Add star triangulation
 - [ ] **Phase 07** — Implement resource management
 - [ ] **Phase 08** — Add crystal physics
 - [ ] **Phase 09** — Implement spore contamination

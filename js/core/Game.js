@@ -5,6 +5,7 @@ import { InputManager } from '../engine/InputManager.js';
 import { StateManager, GAME_STATES } from './StateManager.js';
 import { ConservatoryEnvironment } from '../world/ConservatoryEnvironment.js';
 import { Astrolabe } from '../entities/Astrolabe.js';
+import { TriangulationSystem } from '../systems/TriangulationSystem.js';
 import { MenuOverlay } from '../ui/MenuOverlay.js';
 import { TAU } from '../utils/math.js';
 
@@ -26,6 +27,7 @@ export class Game {
     this.states = new StateManager(GAME_STATES.MENU);
     this.environment = new ConservatoryEnvironment(this.width, this.height);
     this.astrolabe = new Astrolabe(this.width * 0.5, 315);
+    this.triangulation = new TriangulationSystem();
     this.menuOverlay = new MenuOverlay();
 
     this.loop = new GameLoop(
@@ -116,6 +118,11 @@ export class Game {
   startLevel(levelNumber) {
     this.menuOverlay.showGuide = false;
     this.astrolabe.reset(levelNumber === 1 ? [0.6, 2.5, 4.4] : [1.1, 3.8, 5.4]);
+    this.triangulation.reset({
+      targetAngles: levelNumber === 1 ? [5.25, 0.85, 3.65] : [4.85, 1.45, 2.75],
+      tolerance: levelNumber === 1 ? 0.14 : 0.085,
+      lockRate: levelNumber === 1 ? 1.4 : 1.0,
+    });
     this.states.transitionTo(GAME_STATES.PLAYING, { level: levelNumber });
   }
 
@@ -144,6 +151,7 @@ export class Game {
       this.environment.update(dt);
       if (this.states.isPlaying()) {
         this.astrolabe.update(dt, this.input, true);
+        this.triangulation.update(dt, this.astrolabe);
       }
     }
 
@@ -161,6 +169,7 @@ export class Game {
     if (this.states.isMenu()) {
       this._renderFoundationEmblem(ctx, w / 2, h / 2 - 45, 0.42);
     } else {
+      this.triangulation.render(ctx, this.astrolabe);
       this.astrolabe.render(ctx);
       this._renderActiveStageBanner(ctx, w, h);
     }
