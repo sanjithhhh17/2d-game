@@ -9,6 +9,7 @@ import { CrystalBeam } from '../entities/CrystalBeam.js';
 import { TriangulationSystem } from '../systems/TriangulationSystem.js';
 import { ResourceManager } from '../systems/ResourceManager.js';
 import { SporeSystem } from '../systems/SporeSystem.js';
+import { DawnTimer } from '../systems/DawnTimer.js';
 import { MenuOverlay } from '../ui/MenuOverlay.js';
 import { TAU } from '../utils/math.js';
 
@@ -34,6 +35,7 @@ export class Game {
     this.triangulation = new TriangulationSystem();
     this.resources = new ResourceManager();
     this.spores = new SporeSystem();
+    this.dawnTimer = new DawnTimer();
     this.menuOverlay = new MenuOverlay();
 
     this.loop = new GameLoop(
@@ -144,6 +146,7 @@ export class Game {
         ? { spawnInterval: 3.8, maxSpores: 6, baseSpeed: 38, contaminationPerHit: 12, advancedAI: false }
         : { spawnInterval: 2.1, maxSpores: 11, baseSpeed: 54, contaminationPerHit: 16, advancedAI: true }
     );
+    this.dawnTimer.reset(levelNumber === 1 ? 130 : 75);
     this.states.transitionTo(GAME_STATES.PLAYING, { level: levelNumber });
   }
 
@@ -194,6 +197,7 @@ export class Game {
           this.crystalBeam.applyTorque(sporeState.beamImpactTorque);
         }
         const beamState = this.crystalBeam.update(dt, this.input);
+        const dawnState = this.dawnTimer.update(dt);
 
         if (sporeState.overwhelmed) {
           this.states.transitionTo(GAME_STATES.GAME_OVER, {
@@ -202,6 +206,10 @@ export class Game {
         } else if (beamState.shattered) {
           this.states.transitionTo(GAME_STATES.GAME_OVER, {
             outcome: { reason: 'The astral crystal slid from the beam and shattered.' },
+          });
+        } else if (dawnState.expired) {
+          this.states.transitionTo(GAME_STATES.GAME_OVER, {
+            outcome: { reason: 'Dawn broke before the star triangulation was complete.' },
           });
         }
       }
@@ -217,6 +225,9 @@ export class Game {
 
     ctx.save();
     this.environment.render(ctx);
+    if (!this.states.isMenu()) {
+      this.dawnTimer.renderHorizonGlow(ctx);
+    }
 
     if (this.states.isMenu()) {
       this._renderFoundationEmblem(ctx, w / 2, h / 2 - 45, 0.42);
