@@ -75,6 +75,6 @@ pressed-flora-astrolabe/
 - [x] **Phase 15** — Integrate gameplay systems
 - [x] **Phase 16** — Implement HUD
 - [x] **Phase 17** — Add audio and effects
-- [ ] **Phase 18** — Implement win and lose systems
+- [x] **Phase 18** — Implement win and lose systems
 - [ ] **Phase 19** — Test and optimize
 - [ ] **Phase 20** — Release version 1.0.0

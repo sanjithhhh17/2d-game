@@ -267,11 +267,11 @@ export class MenuOverlay {
     const cx = w * 0.5;
     const isWin = state === GAME_STATES.VICTORY;
 
-    ctx.fillStyle = 'rgba(4, 9, 10, 0.78)';
+    ctx.fillStyle = 'rgba(4, 9, 10, 0.80)';
     ctx.fillRect(0, 0, w, h);
 
-    const cardW = 440;
-    const cardH = 260;
+    const cardW = 500;
+    const cardH = isWin && activeLevel === 1 ? 390 : 340;
     const x = cx - cardW * 0.5;
     const y = h * 0.5 - cardH * 0.5;
     const accent = isWin ? CONFIG.PALETTE.FLORA_GLOW : CONFIG.PALETTE.SPORE_MAGENTA;
@@ -282,7 +282,7 @@ export class MenuOverlay {
     ctx.textAlign = 'center';
     ctx.fillStyle = accent;
     ctx.font = '700 32px "Palatino Linotype", Georgia, serif';
-    ctx.fillText(isWin ? 'Dawn Triangulated' : 'Conservatory Lost', cx, y + 58);
+    ctx.fillText(isWin ? 'Dawn Triangulated!' : 'Conservatory Lost', cx, y + 50);
 
     ctx.fillStyle = CONFIG.PALETTE.TEXT_PRIMARY;
     ctx.font = '15px "Palatino Linotype", Georgia, serif';
@@ -291,12 +291,34 @@ export class MenuOverlay {
       (isWin
         ? `Level ${activeLevel} celestial bearings locked before dawn.`
         : `Level ${activeLevel} failed before dawn.`);
-    ctx.fillText(message, cx, y + 96);
+    ctx.fillText(message, cx, y + 82);
+
+    // Run statistics box
+    if (outcome) {
+      ctx.fillStyle = 'rgba(5, 13, 11, 0.72)';
+      ctx.strokeStyle = 'rgba(217, 184, 108, 0.28)';
+      ctx.lineWidth = 1;
+      this._roundRect(ctx, x + 36, y + 102, cardW - 72, 68, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = CONFIG.PALETTE.TEXT_MUTED;
+      ctx.textAlign = 'left';
+      ctx.fillText(`Time Left: ${outcome.timeRemaining ?? '--'}`, x + 56, y + 128);
+      ctx.fillText(`Stars Locked: ${outcome.starsLocked ?? 0} / 3`, x + 56, y + 152);
+      ctx.fillText(`Spores Purged: ${outcome.sporesPurged ?? 0}`, x + 270, y + 128);
+      ctx.fillText(
+        `Crystal: ${outcome.crystalStability ?? 0}%  |  Contam: ${outcome.peakContamination ?? 0}%`,
+        x + 270,
+        y + 152
+      );
+    }
     ctx.restore();
 
-    const btnW = 280;
+    const btnW = 290;
     const btnX = cx - btnW * 0.5;
-    let nextBtnY = y + 130;
+    let nextBtnY = y + 190;
 
     if (isWin && activeLevel === 1) {
       this._drawButton(ctx, {
@@ -305,7 +327,7 @@ export class MenuOverlay {
         y: nextBtnY,
         w: btnW,
         h: 44,
-        label: 'Proceed to Level 2',
+        label: 'Proceed to Level 2 [Enter]',
         sublabel: null,
         accent: CONFIG.PALETTE.FLORA_GLOW,
         action: { type: 'NEXT_LEVEL' },
@@ -331,7 +353,7 @@ export class MenuOverlay {
       y: nextBtnY + 54,
       w: btnW,
       h: 44,
-      label: 'Main Menu',
+      label: 'Main Menu [Esc]',
       sublabel: null,
       accent: CONFIG.PALETTE.BRASS_LIGHT,
       action: { type: 'RETURN_MENU' },

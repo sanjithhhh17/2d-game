@@ -110,8 +110,14 @@ export class Game {
       return;
     }
 
-    if (this.states.isTerminal() && this.input.wasPressed('r')) {
-      this.restartLevel();
+    if (this.states.isTerminal()) {
+      if (this.input.wasPressed('r')) {
+        this.restartLevel();
+      } else if (this.input.wasPressed('enter') && this.states.is(GAME_STATES.VICTORY) && this.states.activeLevel === 1) {
+        this.startLevel(2);
+      } else if (this.input.wasPressed('escape')) {
+        this.dispatchAction({ type: 'RETURN_MENU' });
+      }
     }
   }
 
