@@ -36,6 +36,7 @@ pressed-flora-astrolabe/
 │   │   └── CrystalBeam.js   # Tilting balance beam & crystal payload physics
 │   ├── systems/
 │   │   ├── ResourceManager.js      # Botanical energy & nectar charge management
+│   │   ├── SporeSystem.js          # Spore-drift contamination & purge particles
 │   │   └── TriangulationSystem.js  # 3-star bearing alignment & constellation lock
 │   ├── ui/
 │   │   └── MenuOverlay.js   # Main Menu, Field Guide, Pause & Terminal overlays
@@ -56,7 +57,7 @@ pressed-flora-astrolabe/
 - [x] **Phase 06** — Add star triangulation
 - [x] **Phase 07** — Implement resource management
 - [x] **Phase 08** — Add crystal physics
-- [ ] **Phase 09** — Implement spore contamination
+- [x] **Phase 09** — Implement spore contamination
 - [ ] **Phase 10** — Add dawn countdown
 - [ ] **Phase 11** — Build tutorial level
 - [ ] **Phase 12** — Complete Level 1

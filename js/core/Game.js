@@ -8,6 +8,7 @@ import { Astrolabe } from '../entities/Astrolabe.js';
 import { CrystalBeam } from '../entities/CrystalBeam.js';
 import { TriangulationSystem } from '../systems/TriangulationSystem.js';
 import { ResourceManager } from '../systems/ResourceManager.js';
+import { SporeSystem } from '../systems/SporeSystem.js';
 import { MenuOverlay } from '../ui/MenuOverlay.js';
 import { TAU } from '../utils/math.js';
 
@@ -32,6 +33,7 @@ export class Game {
     this.crystalBeam = new CrystalBeam(this.width * 0.5, 580);
     this.triangulation = new TriangulationSystem();
     this.resources = new ResourceManager();
+    this.spores = new SporeSystem();
     this.menuOverlay = new MenuOverlay();
 
     this.loop = new GameLoop(
@@ -137,6 +139,11 @@ export class Game {
         ? { initialAngle: 0.02, initialOffset: 0.03, instability: 0.18, gravitySlide: 1.55 }
         : { initialAngle: -0.06, initialOffset: -0.1, instability: 0.52, gravitySlide: 2.25 }
     );
+    this.spores.reset(
+      levelNumber === 1
+        ? { spawnInterval: 3.8, maxSpores: 6, baseSpeed: 38, contaminationPerHit: 12, advancedAI: false }
+        : { spawnInterval: 2.1, maxSpores: 11, baseSpeed: 54, contaminationPerHit: 16, advancedAI: true }
+    );
     this.states.transitionTo(GAME_STATES.PLAYING, { level: levelNumber });
   }
 
@@ -164,7 +171,7 @@ export class Game {
       this.elapsed += dt;
       this.environment.update(dt);
       if (this.states.isPlaying()) {
-        this.resources.update(dt, 0);
+        this.resources.update(dt, this.spores.getContaminationRatio());
         if (this.input.wasPressed(' ')) {
           this.resources.useCharge();
         }
@@ -174,8 +181,25 @@ export class Game {
           this.resources.consumeRotation(astroResult.rotatedRadians);
         }
         this.triangulation.update(dt, this.astrolabe);
+
+        const crystalPos = this.crystalBeam.getCrystalWorldPosition();
+        const sporeState = this.spores.update(
+          dt,
+          crystalPos,
+          { x: this.astrolabe.cx, y: this.astrolabe.cy },
+          this.input,
+          this.resources
+        );
+        if (sporeState.beamImpactTorque !== 0) {
+          this.crystalBeam.applyTorque(sporeState.beamImpactTorque);
+        }
         const beamState = this.crystalBeam.update(dt, this.input);
-        if (beamState.shattered) {
+
+        if (sporeState.overwhelmed) {
+          this.states.transitionTo(GAME_STATES.GAME_OVER, {
+            outcome: { reason: 'Spore contamination overwhelmed the conservatory.' },
+          });
+        } else if (beamState.shattered) {
           this.states.transitionTo(GAME_STATES.GAME_OVER, {
             outcome: { reason: 'The astral crystal slid from the beam and shattered.' },
           });
@@ -200,6 +224,7 @@ export class Game {
       this.triangulation.render(ctx, this.astrolabe);
       this.astrolabe.render(ctx);
       this.crystalBeam.render(ctx);
+      this.spores.render(ctx);
       this._renderActiveStageBanner(ctx, w, h);
     }
 
