@@ -81,6 +81,9 @@ export class SporeSystem {
         s.hp -= 1;
         this._spawnBurst(s.x, s.y, s.kind === 'seeker' ? '#ff7096' : '#e56be0', 8);
         if (s.hp <= 0) {
+          if (this.advancedAI && s.kind === 'cluster' && this.spores.length < this.maxSpores) {
+            this._splitCluster(s);
+          }
           this.spores.splice(i, 1);
           this.sporesPurged += 1;
         }
@@ -106,6 +109,33 @@ export class SporeSystem {
       }
     }
     return cleared;
+  }
+
+  _splitCluster(parent) {
+    for (const dir of [-1, 1]) {
+      this.spores.push({
+        x: parent.x + dir * 12,
+        y: parent.y - 6,
+        vx: parent.vx * 0.8 + dir * 28,
+        vy: parent.vy * 1.15,
+        speed: parent.speed * 1.25,
+        radius: 7,
+        kind: 'drift',
+        phase: Math.random() * TAU,
+        wobbleAmp: 18,
+        hp: 1,
+      });
+    }
+  }
+
+  calmNear(cx, cy, radius = 260) {
+    for (let i = this.spores.length - 1; i >= 0; i--) {
+      const s = this.spores[i];
+      if (dist(cx, cy, s.x, s.y) <= radius) {
+        this._spawnBurst(s.x, s.y, '#4be3ac', 7);
+        this.spores.splice(i, 1);
+      }
+    }
   }
 
   _spawnBurst(x, y, color, count) {
@@ -149,6 +179,14 @@ export class SporeSystem {
           resources
         );
       }
+    }
+
+    // Shifting conservatory wind gusts in advanced AI mode
+    if (this.advancedAI) {
+      this.windTimer += dt;
+      this.windForceX = Math.sin(this.windTimer * 0.65) * 18;
+    } else {
+      this.windForceX = 0;
     }
 
     // Spawn timer
