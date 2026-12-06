@@ -122,6 +122,7 @@ export class Game {
         break;
       case 'RETURN_MENU':
         this.menuOverlay.showGuide = false;
+        this.environment.setStormIntensity(0);
         this.states.transitionTo(GAME_STATES.MENU);
         break;
       default:
@@ -131,7 +132,9 @@ export class Game {
 
   startLevel(levelNumber) {
     const cfg = LEVELS[levelNumber] || LEVELS[1];
+    this.activeConfig = cfg;
     this.menuOverlay.showGuide = false;
+    this.environment.setStormIntensity(cfg.id === 2 ? 0.85 : 0);
     this.astrolabe.reset(cfg.initialRingAngles);
     this.triangulation.reset(cfg.triangulation);
     this.resources.reset(cfg.resources);
@@ -186,6 +189,9 @@ export class Game {
         const astroResult = this.astrolabe.update(dt, this.input, canRotate);
         if (astroResult.rotatedRadians > 0) {
           this.resources.consumeRotation(astroResult.rotatedRadians);
+          const activeVel = this.astrolabe.rings[astroResult.activeRingIndex].angularVelocity;
+          const torqueFactor = this.activeConfig?.ringTorqueFactor ?? 0.12;
+          this.crystalBeam.applyTorque(Math.sign(activeVel) * torqueFactor);
         }
         const triState = this.triangulation.update(dt, this.astrolabe);
 

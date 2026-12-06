@@ -13,6 +13,7 @@ export class ConservatoryEnvironment {
     this.width = width;
     this.height = height;
     this.time = 0;
+    this.stormIntensity = 0;
 
     this.stars = this._createStars(95);
     this.motes = this._createMotes(28);
@@ -85,10 +86,15 @@ export class ConservatoryEnvironment {
     ];
   }
 
+  setStormIntensity(intensity) {
+    this.stormIntensity = Math.max(0, Math.min(1, intensity));
+  }
+
   update(dt) {
     this.time += dt;
+    const speedBoost = 1 + this.stormIntensity * 0.9;
     for (const mote of this.motes) {
-      mote.y -= mote.speedY * dt;
+      mote.y -= mote.speedY * speedBoost * dt;
       if (mote.y < 60) {
         mote.y = this.height - 90;
       }
@@ -119,8 +125,14 @@ export class ConservatoryEnvironment {
 
     // Soft aurora / celestial conservatory mist
     const nebula = ctx.createRadialGradient(w * 0.5, h * 0.34, 30, w * 0.5, h * 0.34, 520);
-    nebula.addColorStop(0, 'rgba(61, 214, 163, 0.10)');
-    nebula.addColorStop(0.45, 'rgba(92, 168, 214, 0.06)');
+    if (this.stormIntensity > 0.1) {
+      const flash = Math.max(0, Math.sin(this.time * 4.7) * Math.sin(this.time * 1.9));
+      nebula.addColorStop(0, `rgba(229, 107, 224, ${0.10 + 0.08 * flash * this.stormIntensity})`);
+      nebula.addColorStop(0.45, 'rgba(92, 168, 214, 0.08)');
+    } else {
+      nebula.addColorStop(0, 'rgba(61, 214, 163, 0.10)');
+      nebula.addColorStop(0.45, 'rgba(92, 168, 214, 0.06)');
+    }
     nebula.addColorStop(1, 'rgba(3, 8, 12, 0)');
     ctx.fillStyle = nebula;
     ctx.fillRect(0, 0, w, h);

@@ -65,7 +65,7 @@ pressed-flora-astrolabe/
 - [x] **Phase 10** — Add dawn countdown
 - [x] **Phase 11** — Build tutorial level
 - [x] **Phase 12** — Complete Level 1
-- [ ] **Phase 13** — Build Level 2
+- [x] **Phase 13** — Build Level 2
 - [ ] **Phase 14** — Add advanced spore AI
 - [ ] **Phase 15** — Integrate gameplay systems
 - [ ] **Phase 16** — Implement HUD
