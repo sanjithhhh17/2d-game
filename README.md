@@ -34,6 +34,7 @@ pressed-flora-astrolabe/
 │   ├── entities/
 │   │   └── Astrolabe.js     # 3 concentric pressed-flora brass rings & rotation
 │   ├── systems/
+│   │   ├── ResourceManager.js      # Botanical energy & nectar charge management
 │   │   └── TriangulationSystem.js  # 3-star bearing alignment & constellation lock
 │   ├── ui/
 │   │   └── MenuOverlay.js   # Main Menu, Field Guide, Pause & Terminal overlays
@@ -52,7 +53,7 @@ pressed-flora-astrolabe/
 - [x] **Phase 04** — Add player controls
 - [x] **Phase 05** — Implement astrolabe mechanics
 - [x] **Phase 06** — Add star triangulation
-- [ ] **Phase 07** — Implement resource management
+- [x] **Phase 07** — Implement resource management
 - [ ] **Phase 08** — Add crystal physics
 - [ ] **Phase 09** — Implement spore contamination
 - [ ] **Phase 10** — Add dawn countdown

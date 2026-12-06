@@ -6,6 +6,7 @@ import { StateManager, GAME_STATES } from './StateManager.js';
 import { ConservatoryEnvironment } from '../world/ConservatoryEnvironment.js';
 import { Astrolabe } from '../entities/Astrolabe.js';
 import { TriangulationSystem } from '../systems/TriangulationSystem.js';
+import { ResourceManager } from '../systems/ResourceManager.js';
 import { MenuOverlay } from '../ui/MenuOverlay.js';
 import { TAU } from '../utils/math.js';
 
@@ -28,6 +29,7 @@ export class Game {
     this.environment = new ConservatoryEnvironment(this.width, this.height);
     this.astrolabe = new Astrolabe(this.width * 0.5, 315);
     this.triangulation = new TriangulationSystem();
+    this.resources = new ResourceManager();
     this.menuOverlay = new MenuOverlay();
 
     this.loop = new GameLoop(
@@ -123,6 +125,11 @@ export class Game {
       tolerance: levelNumber === 1 ? 0.14 : 0.085,
       lockRate: levelNumber === 1 ? 1.4 : 1.0,
     });
+    this.resources.reset(
+      levelNumber === 1
+        ? { maxEnergy: 100, startEnergy: 100, regenRate: 5.5, maxCharges: 3, rotationCostPerRad: 6.0 }
+        : { maxEnergy: 75, startEnergy: 70, regenRate: 3.0, maxCharges: 2, rotationCostPerRad: 9.5 }
+    );
     this.states.transitionTo(GAME_STATES.PLAYING, { level: levelNumber });
   }
 
@@ -150,7 +157,15 @@ export class Game {
       this.elapsed += dt;
       this.environment.update(dt);
       if (this.states.isPlaying()) {
-        this.astrolabe.update(dt, this.input, true);
+        this.resources.update(dt, 0);
+        if (this.input.wasPressed(' ')) {
+          this.resources.useCharge();
+        }
+        const canRotate = this.resources.energy > 0.5;
+        const astroResult = this.astrolabe.update(dt, this.input, canRotate);
+        if (astroResult.rotatedRadians > 0) {
+          this.resources.consumeRotation(astroResult.rotatedRadians);
+        }
         this.triangulation.update(dt, this.astrolabe);
       }
     }
