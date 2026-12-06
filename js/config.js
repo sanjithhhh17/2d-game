@@ -3,8 +3,8 @@
  */
 export const CONFIG = {
   GAME_TITLE: 'Pressed-Flora Astrolabe',
-  VERSION: '0.19.0',
-  PHASE: 'Phase 19 — Testing & Optimization',
+  VERSION: '1.0.0',
+  PHASE: 'Version 1.0.0',
 
   // Virtual 16:9 coordinate space rendered by Canvas 2D
   CANVAS: {
