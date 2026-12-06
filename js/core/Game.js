@@ -12,6 +12,7 @@ import { SporeSystem } from '../systems/SporeSystem.js';
 import { DawnTimer } from '../systems/DawnTimer.js';
 import { LEVELS } from '../levels/LevelConfig.js';
 import { TutorialGuide } from '../levels/TutorialGuide.js';
+import { HudRenderer } from '../ui/HudRenderer.js';
 import { MenuOverlay } from '../ui/MenuOverlay.js';
 import { TAU } from '../utils/math.js';
 
@@ -39,6 +40,7 @@ export class Game {
     this.spores = new SporeSystem();
     this.dawnTimer = new DawnTimer();
     this.tutorial = new TutorialGuide();
+    this.hud = new HudRenderer();
     this.menuOverlay = new MenuOverlay();
     this.statusToast = { text: '', timer: 0, color: CONFIG.PALETTE.FLORA_GLOW };
 
@@ -290,9 +292,9 @@ export class Game {
       this.astrolabe.render(ctx);
       this.crystalBeam.render(ctx);
       this.spores.render(ctx);
+      this.hud.render(ctx, this);
       this.tutorial.render(ctx);
       this._renderStatusToast(ctx, w);
-      this._renderActiveStageBanner(ctx, w, h);
     }
 
     if (!this.states.isPlaying()) {

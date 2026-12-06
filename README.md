@@ -43,6 +43,7 @@ pressed-flora-astrolabe/
 │   │   ├── SporeSystem.js          # Spore-drift contamination & purge particles
 │   │   └── TriangulationSystem.js  # 3-star bearing alignment & constellation lock
 │   ├── ui/
+│   │   ├── HudRenderer.js   # Botanical-brass HUD gauges, stars & dawn timer
 │   │   └── MenuOverlay.js   # Main Menu, Field Guide, Pause & Terminal overlays
 │   ├── utils/
 │   │   └── math.js          # Angle wrapping, interpolation, and geometry helpers
@@ -68,7 +69,7 @@ pressed-flora-astrolabe/
 - [x] **Phase 13** — Build Level 2
 - [x] **Phase 14** — Add advanced spore AI
 - [x] **Phase 15** — Integrate gameplay systems
-- [ ] **Phase 16** — Implement HUD
+- [x] **Phase 16** — Implement HUD
 - [ ] **Phase 17** — Add audio and effects
 - [ ] **Phase 18** — Implement win and lose systems
 - [ ] **Phase 19** — Test and optimize
