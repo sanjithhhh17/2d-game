@@ -32,7 +32,8 @@ pressed-flora-astrolabe/
 │   │   ├── GameLoop.js      # Capped delta-time RAF loop & FPS telemetry
 │   │   └── InputManager.js  # Unified keyboard & virtual-space pointer input
 │   ├── entities/
-│   │   └── Astrolabe.js     # 3 concentric pressed-flora brass rings & rotation
+│   │   ├── Astrolabe.js     # 3 concentric pressed-flora brass rings & rotation
+│   │   └── CrystalBeam.js   # Tilting balance beam & crystal payload physics
 │   ├── systems/
 │   │   ├── ResourceManager.js      # Botanical energy & nectar charge management
 │   │   └── TriangulationSystem.js  # 3-star bearing alignment & constellation lock
@@ -54,7 +55,7 @@ pressed-flora-astrolabe/
 - [x] **Phase 05** — Implement astrolabe mechanics
 - [x] **Phase 06** — Add star triangulation
 - [x] **Phase 07** — Implement resource management
-- [ ] **Phase 08** — Add crystal physics
+- [x] **Phase 08** — Add crystal physics
 - [ ] **Phase 09** — Implement spore contamination
 - [ ] **Phase 10** — Add dawn countdown
 - [ ] **Phase 11** — Build tutorial level

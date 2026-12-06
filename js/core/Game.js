@@ -5,6 +5,7 @@ import { InputManager } from '../engine/InputManager.js';
 import { StateManager, GAME_STATES } from './StateManager.js';
 import { ConservatoryEnvironment } from '../world/ConservatoryEnvironment.js';
 import { Astrolabe } from '../entities/Astrolabe.js';
+import { CrystalBeam } from '../entities/CrystalBeam.js';
 import { TriangulationSystem } from '../systems/TriangulationSystem.js';
 import { ResourceManager } from '../systems/ResourceManager.js';
 import { MenuOverlay } from '../ui/MenuOverlay.js';
@@ -28,6 +29,7 @@ export class Game {
     this.states = new StateManager(GAME_STATES.MENU);
     this.environment = new ConservatoryEnvironment(this.width, this.height);
     this.astrolabe = new Astrolabe(this.width * 0.5, 315);
+    this.crystalBeam = new CrystalBeam(this.width * 0.5, 580);
     this.triangulation = new TriangulationSystem();
     this.resources = new ResourceManager();
     this.menuOverlay = new MenuOverlay();
@@ -130,6 +132,11 @@ export class Game {
         ? { maxEnergy: 100, startEnergy: 100, regenRate: 5.5, maxCharges: 3, rotationCostPerRad: 6.0 }
         : { maxEnergy: 75, startEnergy: 70, regenRate: 3.0, maxCharges: 2, rotationCostPerRad: 9.5 }
     );
+    this.crystalBeam.reset(
+      levelNumber === 1
+        ? { initialAngle: 0.02, initialOffset: 0.03, instability: 0.18, gravitySlide: 1.55 }
+        : { initialAngle: -0.06, initialOffset: -0.1, instability: 0.52, gravitySlide: 2.25 }
+    );
     this.states.transitionTo(GAME_STATES.PLAYING, { level: levelNumber });
   }
 
@@ -167,6 +174,12 @@ export class Game {
           this.resources.consumeRotation(astroResult.rotatedRadians);
         }
         this.triangulation.update(dt, this.astrolabe);
+        const beamState = this.crystalBeam.update(dt, this.input);
+        if (beamState.shattered) {
+          this.states.transitionTo(GAME_STATES.GAME_OVER, {
+            outcome: { reason: 'The astral crystal slid from the beam and shattered.' },
+          });
+        }
       }
     }
 
@@ -186,6 +199,7 @@ export class Game {
     } else {
       this.triangulation.render(ctx, this.astrolabe);
       this.astrolabe.render(ctx);
+      this.crystalBeam.render(ctx);
       this._renderActiveStageBanner(ctx, w, h);
     }
 
