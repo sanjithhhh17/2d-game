@@ -40,6 +40,7 @@ export class Game {
     this.dawnTimer = new DawnTimer();
     this.tutorial = new TutorialGuide();
     this.menuOverlay = new MenuOverlay();
+    this.statusToast = { text: '', timer: 0, color: CONFIG.PALETTE.FLORA_GLOW };
 
     this.loop = new GameLoop(
       (dt) => this.update(dt),
@@ -130,10 +131,17 @@ export class Game {
     }
   }
 
+  showToast(text, color = CONFIG.PALETTE.FLORA_GLOW, duration = 2.0) {
+    this.statusToast.text = text;
+    this.statusToast.color = color;
+    this.statusToast.timer = duration;
+  }
+
   startLevel(levelNumber) {
     const cfg = LEVELS[levelNumber] || LEVELS[1];
     this.activeConfig = cfg;
     this.menuOverlay.showGuide = false;
+    this.statusToast.timer = 0;
     this.environment.setStormIntensity(cfg.id === 2 ? 0.85 : 0);
     this.astrolabe.reset(cfg.initialRingAngles);
     this.triangulation.reset(cfg.triangulation);
@@ -143,6 +151,9 @@ export class Game {
     this.dawnTimer.reset(cfg.dawnSeconds);
     this.tutorial.reset(cfg.id === 1);
     this.states.transitionTo(GAME_STATES.PLAYING, { level: cfg.id });
+    if (cfg.id === 2) {
+      this.showToast('Storm Surge: Tight bearings, moving spores & unstable beam!', '#e56be0', 3.4);
+    }
   }
 
   restartLevel() {
@@ -181,9 +192,17 @@ export class Game {
       this.elapsed += dt;
       this.environment.update(dt);
       if (this.states.isPlaying()) {
-        this.resources.update(dt, this.spores.getContaminationRatio());
+        if (this.statusToast.timer > 0) {
+          this.statusToast.timer = Math.max(0, this.statusToast.timer - dt);
+        }
+
+        const contamRatio = this.spores.getContaminationRatio();
+        this.resources.update(dt, contamRatio);
+
         if (this.input.wasPressed(' ')) {
-          this.resources.useCharge();
+          if (this.resources.useCharge()) {
+            this.showToast('Nectar Charge Restored Energy!', CONFIG.PALETTE.FLORA_GLOW, 1.8);
+          }
         }
         const canRotate = this.resources.energy > 0.5;
         const astroResult = this.astrolabe.update(dt, this.input, canRotate);
@@ -194,6 +213,11 @@ export class Game {
           this.crystalBeam.applyTorque(Math.sign(activeVel) * torqueFactor);
         }
         const triState = this.triangulation.update(dt, this.astrolabe);
+        if (triState.newlyLocked.length > 0 && !triState.allLocked) {
+          this.spores.calmNear(this.astrolabe.cx, this.astrolabe.cy, 250);
+          this.resources.energy = Math.min(this.resources.maxEnergy, this.resources.energy + 12);
+          this.showToast('Star Bearing Locked — Harmonic Pulse!', CONFIG.PALETTE.CRYSTAL_CYAN, 2.0);
+        }
 
         const crystalPos = this.crystalBeam.getCrystalWorldPosition();
         const sporeState = this.spores.update(
@@ -205,6 +229,10 @@ export class Game {
         );
         if (sporeState.beamImpactTorque !== 0) {
           this.crystalBeam.applyTorque(sporeState.beamImpactTorque);
+        }
+        // High contamination adds subtle beam wobble
+        if (contamRatio > 0.45) {
+          this.crystalBeam.applyTorque(Math.sin(this.elapsed * 5.2) * (contamRatio - 0.45) * 0.8);
         }
         const beamState = this.crystalBeam.update(dt, this.input);
         const dawnState = this.dawnTimer.update(dt);
@@ -263,6 +291,7 @@ export class Game {
       this.crystalBeam.render(ctx);
       this.spores.render(ctx);
       this.tutorial.render(ctx);
+      this._renderStatusToast(ctx, w);
       this._renderActiveStageBanner(ctx, w, h);
     }
 
@@ -320,6 +349,17 @@ export class Game {
     ctx.arc(0, 0, 32, 0, TAU);
     ctx.fill();
 
+    ctx.restore();
+  }
+
+  _renderStatusToast(ctx, w) {
+    if (this.statusToast.timer <= 0 || !this.statusToast.text) return;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, this.statusToast.timer * 1.5);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = this.statusToast.color;
+    ctx.font = '600 15px "Palatino Linotype", Georgia, serif';
+    ctx.fillText(this.statusToast.text, w * 0.5, 114);
     ctx.restore();
   }
 

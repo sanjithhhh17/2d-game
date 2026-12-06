@@ -67,7 +67,7 @@ pressed-flora-astrolabe/
 - [x] **Phase 12** — Complete Level 1
 - [x] **Phase 13** — Build Level 2
 - [x] **Phase 14** — Add advanced spore AI
-- [ ] **Phase 15** — Integrate gameplay systems
+- [x] **Phase 15** — Integrate gameplay systems
 - [ ] **Phase 16** — Implement HUD
 - [ ] **Phase 17** — Add audio and effects
 - [ ] **Phase 18** — Implement win and lose systems
