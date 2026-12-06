@@ -64,7 +64,7 @@ pressed-flora-astrolabe/
 - [x] **Phase 09** — Implement spore contamination
 - [x] **Phase 10** — Add dawn countdown
 - [x] **Phase 11** — Build tutorial level
-- [ ] **Phase 12** — Complete Level 1
+- [x] **Phase 12** — Complete Level 1
 - [ ] **Phase 13** — Build Level 2
 - [ ] **Phase 14** — Add advanced spore AI
 - [ ] **Phase 15** — Integrate gameplay systems

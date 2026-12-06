@@ -296,13 +296,29 @@ export class MenuOverlay {
 
     const btnW = 280;
     const btnX = cx - btnW * 0.5;
+    let nextBtnY = y + 130;
+
+    if (isWin && activeLevel === 1) {
+      this._drawButton(ctx, {
+        id: 'terminal_next_level',
+        x: btnX,
+        y: nextBtnY,
+        w: btnW,
+        h: 44,
+        label: 'Proceed to Level 2',
+        sublabel: null,
+        accent: CONFIG.PALETTE.FLORA_GLOW,
+        action: { type: 'NEXT_LEVEL' },
+      });
+      nextBtnY += 54;
+    }
 
     this._drawButton(ctx, {
       id: 'terminal_restart',
       x: btnX,
-      y: y + 130,
+      y: nextBtnY,
       w: btnW,
-      h: 46,
+      h: 44,
       label: 'Instant Restart [R]',
       sublabel: null,
       accent: CONFIG.PALETTE.CRYSTAL_CYAN,
@@ -312,9 +328,9 @@ export class MenuOverlay {
     this._drawButton(ctx, {
       id: 'terminal_menu',
       x: btnX,
-      y: y + 188,
+      y: nextBtnY + 54,
       w: btnW,
-      h: 46,
+      h: 44,
       label: 'Main Menu',
       sublabel: null,
       accent: CONFIG.PALETTE.BRASS_LIGHT,

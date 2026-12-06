@@ -108,6 +108,9 @@ export class Game {
       case 'START_LEVEL':
         this.startLevel(action.level);
         break;
+      case 'NEXT_LEVEL':
+        this.startLevel(2);
+        break;
       case 'TOGGLE_GUIDE':
         this.menuOverlay.showGuide = !this.menuOverlay.showGuide;
         break;
@@ -141,6 +144,18 @@ export class Game {
 
   restartLevel() {
     this.startLevel(this.states.activeLevel);
+  }
+
+  _buildOutcome(reason) {
+    return {
+      reason,
+      level: this.states.activeLevel,
+      timeRemaining: this.dawnTimer.getFormattedTime(),
+      starsLocked: this.triangulation.getLockedCount(),
+      sporesPurged: this.spores.sporesPurged,
+      peakContamination: Math.round(this.spores.peakContamination),
+      crystalStability: Math.round(this.crystalBeam.getStability() * 100),
+    };
   }
 
   handleResize() {
@@ -206,7 +221,15 @@ export class Game {
           });
         } else if (dawnState.expired) {
           this.states.transitionTo(GAME_STATES.GAME_OVER, {
-            outcome: { reason: 'Dawn broke before the star triangulation was complete.' },
+            outcome: this._buildOutcome('Dawn broke before the star triangulation was complete.'),
+          });
+        } else if (triState.allLocked) {
+          this.states.transitionTo(GAME_STATES.VICTORY, {
+            outcome: this._buildOutcome(
+              this.states.activeLevel === 1
+                ? 'Tutorial Conservatory triangulated before dawn!'
+                : 'Master Conservatory triangulated under storm pressure!'
+            ),
           });
         }
       }
