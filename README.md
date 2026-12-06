@@ -53,6 +53,8 @@ pressed-flora-astrolabe/
 │   │   └── math.js          # Angle wrapping, interpolation, and geometry helpers
 │   └── world/
 │       └── ConservatoryEnvironment.js  # Glass dome, starfield, glowing flora & plinth
+├── tests/
+│   └── test_suite.mjs       # Automated unit & end-to-end gameplay verification
 └── README.md
 ```
 
@@ -76,5 +78,5 @@ pressed-flora-astrolabe/
 - [x] **Phase 16** — Implement HUD
 - [x] **Phase 17** — Add audio and effects
 - [x] **Phase 18** — Implement win and lose systems
-- [ ] **Phase 19** — Test and optimize
+- [x] **Phase 19** — Test and optimize
 - [ ] **Phase 20** — Release version 1.0.0

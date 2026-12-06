@@ -19,6 +19,7 @@ export class ConservatoryEnvironment {
     this.motes = this._createMotes(28);
     this.vines = this._createVines();
     this.floraClusters = this._createFloraClusters();
+    this._staticCache = null;
   }
 
   _seededRandom(seed) {
@@ -101,17 +102,42 @@ export class ConservatoryEnvironment {
     }
   }
 
+  _ensureStaticCache() {
+    if (this._staticCache) return this._staticCache;
+    if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+      return null;
+    }
+    const offscreen = document.createElement('canvas');
+    offscreen.width = this.width;
+    offscreen.height = this.height;
+    const octx = offscreen.getContext('2d');
+    if (!octx) return null;
+
+    this._renderNightSkyBase(octx);
+    this._renderGlassDome(octx);
+    this._renderPlinthAndFloor(octx);
+    this._staticCache = offscreen;
+    return this._staticCache;
+  }
+
   render(ctx) {
-    this._renderNightSky(ctx);
+    const cache = this._ensureStaticCache();
+    if (cache) {
+      ctx.drawImage(cache, 0, 0);
+      this._renderNebulaGlow(ctx);
+    } else {
+      this._renderNightSkyBase(ctx);
+      this._renderNebulaGlow(ctx);
+      this._renderGlassDome(ctx);
+      this._renderPlinthAndFloor(ctx);
+    }
     this._renderStars(ctx);
-    this._renderGlassDome(ctx);
     this._renderHangingVines(ctx);
-    this._renderPlinthAndFloor(ctx);
     this._renderFloraClusters(ctx);
     this._renderAmbientMotes(ctx);
   }
 
-  _renderNightSky(ctx) {
+  _renderNightSkyBase(ctx) {
     const w = this.width;
     const h = this.height;
 
@@ -122,6 +148,11 @@ export class ConservatoryEnvironment {
     sky.addColorStop(1, '#060f0c');
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
+  }
+
+  _renderNebulaGlow(ctx) {
+    const w = this.width;
+    const h = this.height;
 
     // Soft aurora / celestial conservatory mist
     const nebula = ctx.createRadialGradient(w * 0.5, h * 0.34, 30, w * 0.5, h * 0.34, 520);
