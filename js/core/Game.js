@@ -1,14 +1,15 @@
 import { CONFIG } from '../config.js';
 import { CanvasScaler } from '../engine/CanvasScaler.js';
 import { GameLoop } from '../engine/GameLoop.js';
+import { InputManager } from '../engine/InputManager.js';
 import { StateManager, GAME_STATES } from './StateManager.js';
 import { ConservatoryEnvironment } from '../world/ConservatoryEnvironment.js';
 import { MenuOverlay } from '../ui/MenuOverlay.js';
 import { TAU } from '../utils/math.js';
 
 /**
- * Root game coordinator managing the loop, state machine, environment,
- * overlays, and subsystem lifecycle.
+ * Root game coordinator managing the loop, state machine, input,
+ * environment, overlays, and gameplay subsystems.
  */
 export class Game {
   constructor(canvas) {
@@ -20,6 +21,7 @@ export class Game {
     this.height = CONFIG.CANVAS.HEIGHT;
     this.elapsed = 0;
 
+    this.input = new InputManager(canvas, this.scaler);
     this.states = new StateManager(GAME_STATES.MENU);
     this.environment = new ConservatoryEnvironment(this.width, this.height);
     this.menuOverlay = new MenuOverlay();
@@ -28,73 +30,60 @@ export class Game {
       (dt) => this.update(dt),
       () => this.render()
     );
-
-    this._onMouseMove = this._onMouseMove.bind(this);
-    this._onClick = this._onClick.bind(this);
-    this._onKeyDown = this._onKeyDown.bind(this);
   }
 
   init() {
     this.scaler.resize();
-    this._bindEvents();
+    this.input.attach();
     this.loop.start();
   }
 
-  _bindEvents() {
-    if (typeof this.canvas.addEventListener === 'function') {
-      this.canvas.addEventListener('mousemove', this._onMouseMove);
-      this.canvas.addEventListener('click', this._onClick);
-    }
-    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-      window.addEventListener('keydown', this._onKeyDown);
-    }
-  }
+  _processGlobalInput() {
+    const ptr = this.input.pointer;
 
-  _onMouseMove(e) {
-    const pt = this.scaler.clientToVirtual(e.clientX, e.clientY);
-    const hovered = this.menuOverlay.updateHover(pt.x, pt.y);
-    if (this.canvas.style) {
-      this.canvas.style.cursor = hovered ? 'pointer' : 'default';
+    if (!this.states.isPlaying()) {
+      const hovered = this.menuOverlay.updateHover(ptr.x, ptr.y);
+      if (this.canvas.style) {
+        this.canvas.style.cursor = hovered ? 'pointer' : 'default';
+      }
+      if (ptr.justPressed) {
+        const action = this.menuOverlay.handleClick(ptr.x, ptr.y);
+        if (action) {
+          this.dispatchAction(action);
+        }
+      }
+    } else if (this.canvas.style) {
+      this.canvas.style.cursor = 'crosshair';
     }
-  }
-
-  _onClick(e) {
-    const pt = this.scaler.clientToVirtual(e.clientX, e.clientY);
-    const action = this.menuOverlay.handleClick(pt.x, pt.y);
-    if (action) {
-      this.dispatchAction(action);
-    }
-  }
-
-  _onKeyDown(e) {
-    const key = e.key.toLowerCase();
 
     if (this.states.isMenu()) {
-      if (key === '1') this.startLevel(1);
-      else if (key === '2') this.startLevel(2);
-      else if (key === 'g') this.menuOverlay.showGuide = !this.menuOverlay.showGuide;
+      if (this.input.wasPressed('1')) this.startLevel(1);
+      else if (this.input.wasPressed('2')) this.startLevel(2);
+      else if (this.input.wasPressed('g')) {
+        this.menuOverlay.showGuide = !this.menuOverlay.showGuide;
+      }
       return;
     }
 
     if (this.states.isPlaying()) {
-      if (key === 'p' || key === 'escape') {
+      if (this.input.wasPressed('p') || this.input.wasPressed('escape')) {
         this.states.transitionTo(GAME_STATES.PAUSED);
-      } else if (key === 'r') {
+      } else if (this.input.wasPressed('r')) {
         this.restartLevel();
       }
       return;
     }
 
     if (this.states.isPaused()) {
-      if (key === 'p' || key === 'escape') {
+      if (this.input.wasPressed('p') || this.input.wasPressed('escape')) {
         this.states.transitionTo(GAME_STATES.PLAYING);
-      } else if (key === 'r') {
+      } else if (this.input.wasPressed('r')) {
         this.restartLevel();
       }
       return;
     }
 
-    if (this.states.isTerminal() && key === 'r') {
+    if (this.states.isTerminal() && this.input.wasPressed('r')) {
       this.restartLevel();
     }
   }
@@ -145,11 +134,14 @@ export class Game {
 
   update(dt) {
     this.states.update(dt);
+    this._processGlobalInput();
 
     if (!this.states.isPaused()) {
       this.elapsed += dt;
       this.environment.update(dt);
     }
+
+    this.input.endFrame();
   }
 
   render() {

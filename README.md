@@ -29,7 +29,8 @@ pressed-flora-astrolabe/
 │   │   └── StateManager.js  # Game state machine (MENU, PLAYING, PAUSED, VICTORY, GAME_OVER)
 │   ├── engine/
 │   │   ├── CanvasScaler.js  # High-DPI 1280x720 virtual coordinate scaler
-│   │   └── GameLoop.js      # Capped delta-time RAF loop & FPS telemetry
+│   │   ├── GameLoop.js      # Capped delta-time RAF loop & FPS telemetry
+│   │   └── InputManager.js  # Unified keyboard & virtual-space pointer input
 │   ├── ui/
 │   │   └── MenuOverlay.js   # Main Menu, Field Guide, Pause & Terminal overlays
 │   ├── utils/
@@ -44,7 +45,7 @@ pressed-flora-astrolabe/
 - [x] **Phase 01** — Initialize project foundation
 - [x] **Phase 02** — Create conservatory environment
 - [x] **Phase 03** — Implement game states
-- [ ] **Phase 04** — Add player controls
+- [x] **Phase 04** — Add player controls
 - [ ] **Phase 05** — Implement astrolabe mechanics
 - [ ] **Phase 06** — Add star triangulation
 - [ ] **Phase 07** — Implement resource management
