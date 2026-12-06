@@ -34,6 +34,9 @@ pressed-flora-astrolabe/
 │   ├── entities/
 │   │   ├── Astrolabe.js     # 3 concentric pressed-flora brass rings & rotation
 │   │   └── CrystalBeam.js   # Tilting balance beam & crystal payload physics
+│   ├── levels/
+│   │   ├── LevelConfig.js   # Data-driven Level 1 & Level 2 parameters
+│   │   └── TutorialGuide.js # Contextual step-by-step Level 1 prompts
 │   ├── systems/
 │   │   ├── DawnTimer.js            # Dawn countdown & progressive sunrise glow
 │   │   ├── ResourceManager.js      # Botanical energy & nectar charge management
@@ -60,7 +63,7 @@ pressed-flora-astrolabe/
 - [x] **Phase 08** — Add crystal physics
 - [x] **Phase 09** — Implement spore contamination
 - [x] **Phase 10** — Add dawn countdown
-- [ ] **Phase 11** — Build tutorial level
+- [x] **Phase 11** — Build tutorial level
 - [ ] **Phase 12** — Complete Level 1
 - [ ] **Phase 13** — Build Level 2
 - [ ] **Phase 14** — Add advanced spore AI

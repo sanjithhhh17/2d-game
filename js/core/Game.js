@@ -10,6 +10,8 @@ import { TriangulationSystem } from '../systems/TriangulationSystem.js';
 import { ResourceManager } from '../systems/ResourceManager.js';
 import { SporeSystem } from '../systems/SporeSystem.js';
 import { DawnTimer } from '../systems/DawnTimer.js';
+import { LEVELS } from '../levels/LevelConfig.js';
+import { TutorialGuide } from '../levels/TutorialGuide.js';
 import { MenuOverlay } from '../ui/MenuOverlay.js';
 import { TAU } from '../utils/math.js';
 
@@ -36,6 +38,7 @@ export class Game {
     this.resources = new ResourceManager();
     this.spores = new SporeSystem();
     this.dawnTimer = new DawnTimer();
+    this.tutorial = new TutorialGuide();
     this.menuOverlay = new MenuOverlay();
 
     this.loop = new GameLoop(
@@ -124,30 +127,16 @@ export class Game {
   }
 
   startLevel(levelNumber) {
+    const cfg = LEVELS[levelNumber] || LEVELS[1];
     this.menuOverlay.showGuide = false;
-    this.astrolabe.reset(levelNumber === 1 ? [0.6, 2.5, 4.4] : [1.1, 3.8, 5.4]);
-    this.triangulation.reset({
-      targetAngles: levelNumber === 1 ? [5.25, 0.85, 3.65] : [4.85, 1.45, 2.75],
-      tolerance: levelNumber === 1 ? 0.14 : 0.085,
-      lockRate: levelNumber === 1 ? 1.4 : 1.0,
-    });
-    this.resources.reset(
-      levelNumber === 1
-        ? { maxEnergy: 100, startEnergy: 100, regenRate: 5.5, maxCharges: 3, rotationCostPerRad: 6.0 }
-        : { maxEnergy: 75, startEnergy: 70, regenRate: 3.0, maxCharges: 2, rotationCostPerRad: 9.5 }
-    );
-    this.crystalBeam.reset(
-      levelNumber === 1
-        ? { initialAngle: 0.02, initialOffset: 0.03, instability: 0.18, gravitySlide: 1.55 }
-        : { initialAngle: -0.06, initialOffset: -0.1, instability: 0.52, gravitySlide: 2.25 }
-    );
-    this.spores.reset(
-      levelNumber === 1
-        ? { spawnInterval: 3.8, maxSpores: 6, baseSpeed: 38, contaminationPerHit: 12, advancedAI: false }
-        : { spawnInterval: 2.1, maxSpores: 11, baseSpeed: 54, contaminationPerHit: 16, advancedAI: true }
-    );
-    this.dawnTimer.reset(levelNumber === 1 ? 130 : 75);
-    this.states.transitionTo(GAME_STATES.PLAYING, { level: levelNumber });
+    this.astrolabe.reset(cfg.initialRingAngles);
+    this.triangulation.reset(cfg.triangulation);
+    this.resources.reset(cfg.resources);
+    this.crystalBeam.reset(cfg.beam);
+    this.spores.reset(cfg.spores);
+    this.dawnTimer.reset(cfg.dawnSeconds);
+    this.tutorial.reset(cfg.id === 1);
+    this.states.transitionTo(GAME_STATES.PLAYING, { level: cfg.id });
   }
 
   restartLevel() {
@@ -183,7 +172,7 @@ export class Game {
         if (astroResult.rotatedRadians > 0) {
           this.resources.consumeRotation(astroResult.rotatedRadians);
         }
-        this.triangulation.update(dt, this.astrolabe);
+        const triState = this.triangulation.update(dt, this.astrolabe);
 
         const crystalPos = this.crystalBeam.getCrystalWorldPosition();
         const sporeState = this.spores.update(
@@ -198,6 +187,14 @@ export class Game {
         }
         const beamState = this.crystalBeam.update(dt, this.input);
         const dawnState = this.dawnTimer.update(dt);
+
+        this.tutorial.update(dt, {
+          rotatedRadians: astroResult.rotatedRadians,
+          lockedCount: triState.lockedCount,
+          beamControlled: this.input.anyDown(['q', 'e', 'z', 'c']),
+          sporesPurged: this.spores.sporesPurged,
+          chargesUsed: this.resources.chargesUsed,
+        });
 
         if (sporeState.overwhelmed) {
           this.states.transitionTo(GAME_STATES.GAME_OVER, {
@@ -236,6 +233,7 @@ export class Game {
       this.astrolabe.render(ctx);
       this.crystalBeam.render(ctx);
       this.spores.render(ctx);
+      this.tutorial.render(ctx);
       this._renderActiveStageBanner(ctx, w, h);
     }
 
