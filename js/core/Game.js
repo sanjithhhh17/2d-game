@@ -1,11 +1,12 @@
 import { CONFIG } from '../config.js';
 import { CanvasScaler } from '../engine/CanvasScaler.js';
 import { GameLoop } from '../engine/GameLoop.js';
+import { ConservatoryEnvironment } from '../world/ConservatoryEnvironment.js';
 import { TAU } from '../utils/math.js';
 
 /**
- * Root game coordinator. Subsequent phases register environment, states,
- * input, astrolabe, physics, spore, audio, and HUD modules onto this instance.
+ * Root game coordinator. Subsequent phases register states, input,
+ * astrolabe, physics, spore, audio, and HUD modules onto this instance.
  */
 export class Game {
   constructor(canvas) {
@@ -16,6 +17,8 @@ export class Game {
     this.width = CONFIG.CANVAS.WIDTH;
     this.height = CONFIG.CANVAS.HEIGHT;
     this.elapsed = 0;
+
+    this.environment = new ConservatoryEnvironment(this.width, this.height);
 
     this.loop = new GameLoop(
       (dt) => this.update(dt),
@@ -40,6 +43,7 @@ export class Game {
 
   update(dt) {
     this.elapsed += dt;
+    this.environment.update(dt);
   }
 
   render() {
@@ -48,28 +52,10 @@ export class Game {
     const h = this.height;
 
     ctx.save();
-    this._renderBackdrop(ctx, w, h);
-    this._renderFoundationEmblem(ctx, w / 2, h / 2 - 20);
+    this.environment.render(ctx);
+    this._renderFoundationEmblem(ctx, w / 2, h / 2 - 45);
     this._renderHeaderOverlay(ctx, w, h);
     ctx.restore();
-  }
-
-  _renderBackdrop(ctx, w, h) {
-    const sky = ctx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, CONFIG.PALETTE.BG_TOP);
-    sky.addColorStop(0.55, CONFIG.PALETTE.BG_MID);
-    sky.addColorStop(1, CONFIG.PALETTE.BG_BOTTOM);
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, w, h);
-
-    // Subtle botanical glow behind center stage
-    const pulse = 0.08 + 0.03 * Math.sin(this.elapsed * 1.4);
-    const halo = ctx.createRadialGradient(w / 2, h / 2 - 20, 20, w / 2, h / 2 - 20, 420);
-    halo.addColorStop(0, `rgba(75, 227, 172, ${pulse})`);
-    halo.addColorStop(0.5, 'rgba(188, 231, 255, 0.03)');
-    halo.addColorStop(1, 'rgba(5, 11, 14, 0)');
-    ctx.fillStyle = halo;
-    ctx.fillRect(0, 0, w, h);
   }
 
   _renderFoundationEmblem(ctx, cx, cy) {

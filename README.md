@@ -29,15 +29,17 @@ pressed-flora-astrolabe/
 │   ├── engine/
 │   │   ├── CanvasScaler.js  # High-DPI 1280x720 virtual coordinate scaler
 │   │   └── GameLoop.js      # Capped delta-time RAF loop & FPS telemetry
-│   └── utils/
-│       └── math.js          # Angle wrapping, interpolation, and geometry helpers
+│   ├── utils/
+│   │   └── math.js          # Angle wrapping, interpolation, and geometry helpers
+│   └── world/
+│       └── ConservatoryEnvironment.js  # Glass dome, starfield, glowing flora & plinth
 └── README.md
 ```
 
 ## Development Roadmap
 
 - [x] **Phase 01** — Initialize project foundation
-- [ ] **Phase 02** — Create conservatory environment
+- [x] **Phase 02** — Create conservatory environment
 - [ ] **Phase 03** — Implement game states
 - [ ] **Phase 04** — Add player controls
 - [ ] **Phase 05** — Implement astrolabe mechanics
