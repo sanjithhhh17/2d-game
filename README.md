@@ -1,0 +1,58 @@
+# Pressed-Flora Astrolabe
+
+A dark botanical fantasy resource-management 2D game built with HTML5 Canvas, CSS3, and Vanilla JavaScript.
+
+Inside magical glass conservatories, align rotating pressed-flora brass astrolabe rings, triangulate three star bearings before dawn, manage limited botanical energy, and balance a fragile crystal payload on a tilting beam while fending off spore-drift contamination.
+
+## Running Locally
+
+Because the project uses native ES Modules (`<script type="module">`), serve the directory over a local HTTP server:
+
+```bash
+python3 -m http.server 8080
+```
+
+Then open `http://localhost:8080` in a modern browser.
+
+## Project Structure
+
+```text
+pressed-flora-astrolabe/
+├── index.html               # HTML5 Canvas host page
+├── css/
+│   └── style.css            # Responsive conservatory viewport & brass frame styling
+├── js/
+│   ├── main.js              # Entry point & browser lifecycle hooks
+│   ├── config.js            # Virtual resolution, palette, and game constants
+│   ├── core/
+│   │   └── Game.js          # Root game coordinator & subsystem orchestration
+│   ├── engine/
+│   │   ├── CanvasScaler.js  # High-DPI 1280x720 virtual coordinate scaler
+│   │   └── GameLoop.js      # Capped delta-time RAF loop & FPS telemetry
+│   └── utils/
+│       └── math.js          # Angle wrapping, interpolation, and geometry helpers
+└── README.md
+```
+
+## Development Roadmap
+
+- [x] **Phase 01** — Initialize project foundation
+- [ ] **Phase 02** — Create conservatory environment
+- [ ] **Phase 03** — Implement game states
+- [ ] **Phase 04** — Add player controls
+- [ ] **Phase 05** — Implement astrolabe mechanics
+- [ ] **Phase 06** — Add star triangulation
+- [ ] **Phase 07** — Implement resource management
+- [ ] **Phase 08** — Add crystal physics
+- [ ] **Phase 09** — Implement spore contamination
+- [ ] **Phase 10** — Add dawn countdown
+- [ ] **Phase 11** — Build tutorial level
+- [ ] **Phase 12** — Complete Level 1
+- [ ] **Phase 13** — Build Level 2
+- [ ] **Phase 14** — Add advanced spore AI
+- [ ] **Phase 15** — Integrate gameplay systems
+- [ ] **Phase 16** — Implement HUD
+- [ ] **Phase 17** — Add audio and effects
+- [ ] **Phase 18** — Implement win and lose systems
+- [ ] **Phase 19** — Test and optimize
+- [ ] **Phase 20** — Release version 1.0.0
