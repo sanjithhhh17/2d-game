@@ -1,6 +1,6 @@
 # Pressed-Flora Astrolabe (v1.0.0)
 
-A dark botanical fantasy resource-management 2D browser game built with **HTML5 Canvas**, **CSS3**, and **Vanilla JavaScript** (ES Modules, zero external dependencies).
+A dark botanical fantasy resource-management 2D browser game built with **HTML5 Canvas**, **CSS3**, and **Vanilla JavaScript** (ES Modules, zero external dependencies))
 
 Inside magical glass conservatories, align three concentric pressed-flora brass astrolabe rings, triangulate three celestial star bearings before dawn, manage limited botanical energy and nectar charges, and keep a fragile astral crystal balanced on a tilting beam while purging spore-drift contamination.
 
